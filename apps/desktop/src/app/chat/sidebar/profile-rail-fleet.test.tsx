@@ -236,8 +236,12 @@ beforeEach(() => {
   ;(window as { hermesDesktop?: unknown }).hermesDesktop = { getAgentRoster, openWindow, probeLocalBackend }
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  // Let Radix FocusScope's unmount timer dispatch its event while jsdom's
+  // globals are still installed; otherwise it can fire after env teardown and
+  // dispatch a Node CustomEvent into a jsdom EventTarget (unhandled TypeError).
+  await new Promise(resolve => setTimeout(resolve, 0))
   $profileOrder.set([])
   vi.clearAllMocks()
   vi.restoreAllMocks()
